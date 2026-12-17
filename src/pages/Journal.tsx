@@ -4,12 +4,7 @@ import { useMemo, useState } from 'react'
 import { format, isToday, startOfDay, subDays } from 'date-fns'
 import { DayTimeline } from '../components/DayTimeline'
 import { Button } from '../components/ui/Button'
-import {
-  Badge,
-  EmptyState,
-  Panel,
-} from '../components/ui/primitives'
-import { ACTIVITY_META } from '../data/meta'
+import { EmptyState, Panel } from '../components/ui/primitives'
 import type { DailyLog } from '../data/types'
 import { fadeUp, staggerContainer } from '../lib/motion'
 import { cn, formatLongDate, parseDateKey, toDateKey } from '../lib/utils'
@@ -77,10 +72,6 @@ export function JournalPage() {
 
   const teacherName = (id: string) => teachers.find((t) => t.id === id)?.name ?? 'Teacher'
   const filterLabel = FILTERS.find((f) => f.value === filter)?.label ?? ''
-
-  const dayMeals = dayLogs.filter((l) => l.activity === 'meal').length
-  const dayLearning = dayLogs.filter((l) => l.activity === 'activity').length
-  const dayNap = dayLogs.find((l) => l.activity === 'nap')
 
   return (
     <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
@@ -159,28 +150,18 @@ export function JournalPage() {
       </motion.div>
 
       {/* Selected day header */}
-      <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-between gap-2 px-1">
+      <motion.div variants={fadeUp} className="flex items-center justify-between gap-2 px-1">
         <div>
-          <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+          <h2 className="font-display text-[1.15rem] font-semibold tracking-[-0.01em] text-ink">
             {isToday(selectedDate) ? 'Today' : format(selectedDate, 'EEEE')}
           </h2>
-          <p className="mt-0.5 text-xs font-semibold text-ink-3">
+          <p className="mt-0.5 text-[11px] font-semibold text-ink-3">
             {formatLongDate(selectedDate)}
           </p>
         </div>
-        {dayLogs.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {dayMeals > 0 && (
-              <Badge tone="sun">{dayMeals} meals</Badge>
-            )}
-            {dayNap && (
-              <Badge tone="lav">{ACTIVITY_META.nap.label} shared</Badge>
-            )}
-            {dayLearning > 0 && (
-              <Badge tone="brand">{dayLearning} learning</Badge>
-            )}
-          </div>
-        )}
+        <span className="text-[11px] font-bold text-ink-3">
+          {dayLogs.length} {dayLogs.length === 1 ? 'moment' : 'moments'}
+        </span>
       </motion.div>
 
       {/* Timeline / empty state */}

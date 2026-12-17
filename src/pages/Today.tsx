@@ -4,22 +4,18 @@ import {
   BookOpenCheck,
   CalendarDays,
   ChevronRight,
-  Clock,
-  NotebookPen,
-  UtensilsCrossed,
+  Heart,
   MoonStar,
   Sparkles,
-  Heart,
+  UtensilsCrossed,
 } from 'lucide-react'
 import { isToday } from 'date-fns'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DayTimeline } from '../components/DayTimeline'
+import { PhotoLightbox, type LightboxPhoto } from '../components/PhotoLightbox'
 import { ClassChip } from '../components/ui/ClassChip'
-import {
-  HeartDoodle,
-  SparkleDoodle,
-  SunDoodle,
-} from '../components/decor/Doodles'
+import { HeartDoodle, SparkleDoodle, SunDoodle } from '../components/decor/Doodles'
 import {
   Avatar,
   Badge,
@@ -27,43 +23,20 @@ import {
   Panel,
 } from '../components/ui/primitives'
 import { fadeUp, staggerContainer } from '../lib/motion'
-import { timeAgo } from '../lib/utils'
-import { CHILD_CLASS_ID, CHILD_ID, PARENT_EMAIL } from '../lib/persona'
 import {
-  cn,
   firstName,
+  formatDayLabel,
   formatLessonTime,
   formatLongDate,
   greetingFor,
   parseDateKey,
   relativeDayLabel,
+  timeAgo,
   toDateKey,
 } from '../lib/utils'
 import { useAppStore } from '../store/AppStore'
-
-const PHOTO_MOMENTS = [
-  {
-    emoji: '🎨',
-    title: 'Finger painting studio',
-    caption: 'Mixing colours with new friends',
-    tile: 'bg-[linear-gradient(140deg,var(--color-accent-soft),var(--color-sun-soft))]',
-    rotate: '-rotate-1',
-  },
-  {
-    emoji: '🌱',
-    title: 'Garden explorers',
-    caption: 'Watering the sunflowers',
-    tile: 'bg-[linear-gradient(140deg,var(--color-brand-soft),var(--color-sky-soft))]',
-    rotate: 'rotate-1',
-  },
-  {
-    emoji: '📚',
-    title: 'Story circle',
-    caption: 'The Very Hungry Caterpillar',
-    tile: 'bg-[linear-gradient(140deg,var(--color-sun-soft),var(--color-lav-soft))]',
-    rotate: '-rotate-1',
-  },
-]
+import { CHILD_CLASS_ID, CHILD_ID, PARENT_EMAIL } from '../lib/persona'
+import { NotebookPen } from 'lucide-react'
 
 export function TodayPage() {
   const { students, classes, teachers, guardians, logs, attendance, lessonPlans, announcements } =
@@ -81,7 +54,10 @@ export function TodayPage() {
   const todayRecord = attendance.find((r) => r.date === todayKey && r.classId === CHILD_CLASS_ID)
   const presentToday = todayRecord?.statuses[CHILD_ID] !== 'absent'
 
-  const childLogs = logs.filter((l) => l.studentIds.includes(CHILD_ID))
+  const childLogs = useMemo(
+    () => logs.filter((l) => l.studentIds.includes(CHILD_ID)),
+    [logs],
+  )
   const todayLogs = childLogs
     .filter((l) => isToday(new Date(l.loggedAt)))
     .sort((a, b) => new Date(a.loggedAt).getTime() - new Date(b.loggedAt).getTime())
@@ -119,50 +95,65 @@ export function TodayPage() {
 
   const teacherName = (id: string) => teachers.find((t) => t.id === id)?.name ?? 'Teacher'
 
+  // Real photo attachments from recent logs become the gallery.
+  const gallery = useMemo<LightboxPhoto[]>(
+    () =>
+      childLogs
+        .filter((l) => l.media && l.media.length > 0)
+        .sort((a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime())
+        .flatMap((l) =>
+          (l.media ?? []).map((src) => ({
+            src,
+            caption: l.activity === 'activity' && l.note ? l.note.split(' — ')[0] : 'A lovely moment',
+            meta: `${formatDayLabel(new Date(l.loggedAt))} · Shared by ${teacherName(l.teacherId)}`,
+          })),
+        ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [childLogs, teachers],
+  )
+  const [lightboxIndex, setLightboxIndex] = useState(-1)
+
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-5">
-      {/* Greeting hero */}
+    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
+      {/* Compact greeting + child card */}
       <motion.section
         variants={fadeUp}
-        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(115deg,var(--color-sun-soft)_0%,var(--color-surface)_48%,var(--color-accent-soft)_100%)] p-5 shadow-card"
+        className="relative overflow-hidden rounded-[28px] border border-line bg-[linear-gradient(115deg,var(--color-sun-soft)_0%,var(--color-surface)_48%,var(--color-accent-soft)_100%)] p-4 shadow-card"
       >
         <div className="paper-dots pointer-events-none absolute inset-0 opacity-40" />
-        <SunDoodle className="pointer-events-none absolute right-5 top-5 size-10 text-sun/80 animate-spin-slow" />
+        <SunDoodle className="pointer-events-none absolute right-4 top-4 size-9 text-sun/80 animate-spin-slow" />
         <SparkleDoodle className="pointer-events-none absolute bottom-4 right-6 size-3.5 rotate-12 text-accent/70 animate-breathe" />
 
-        <div className="relative flex flex-col gap-5">
-          <div className="max-w-lg">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1.5 text-[11.5px] font-bold text-ink-2 shadow-sm backdrop-blur">
-              <CalendarDays className="size-3.5 text-brand" />
-              {formatLongDate(now)}
-            </span>
-            <h1 className="mt-3 max-w-[16rem] font-display text-[1.8rem] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
-              {greetingFor(now)}, {parentFirst}! <span aria-hidden="true">💛</span>
-            </h1>
-            <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-2">
-              Here&apos;s how {child.fullName.split(' ')[0]}&apos;s day is blooming at Little
-              Sprouts — {todayLogs.length} little moments shared so far.
-            </p>
-          </div>
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1.5 text-[11.5px] font-bold text-ink-2 shadow-sm backdrop-blur">
+            <CalendarDays className="size-3.5 text-brand" />
+            {formatLongDate(now)}
+          </span>
+          <h1 className="mt-2.5 max-w-[15rem] font-display text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
+            {greetingFor(now)}, {parentFirst}! <span aria-hidden="true">💛</span>
+          </h1>
+          <p className="mt-1.5 max-w-[17rem] text-[13px] leading-relaxed text-ink-2">
+            {todayLogs.length} little moments from Mia&apos;s day shared so far.
+          </p>
 
-          <div className="flex w-full items-center gap-4 rounded-3xl border border-line bg-surface/90 p-4 shadow-soft backdrop-blur">
+          <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-soft backdrop-blur">
             <Avatar
               name={child.fullName}
               tone={child.avatarTone}
-              size="xl"
-              className="ring-4 ring-surface"
+              size="lg"
+              className="ring-2 ring-surface"
             />
-            <div className="min-w-0">
-              <p className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.01em] text-ink">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[1.15rem] font-semibold leading-tight tracking-[-0.01em] text-ink">
                 {child.fullName}
               </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
                 <ClassChip classRoom={cls} />
                 <Badge tone={presentToday ? 'brand' : 'danger'}>
                   {presentToday ? 'Present today' : 'Absent today'}
                 </Badge>
               </div>
-              <p className="mt-1.5 text-xs font-semibold text-ink-3">
+              <p className="mt-1 truncate text-[11px] font-semibold text-ink-3">
                 {teacher.name} · {cls.room.split(' · ')[0]}
               </p>
             </div>
@@ -170,199 +161,177 @@ export function TodayPage() {
         </div>
       </motion.section>
 
-      {/* Day summary tiles */}
-      <div className="grid grid-cols-3 gap-3">
-        <motion.div
-          variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
-        >
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-sun/25 text-ink">
-            <UtensilsCrossed className="size-[18px]" strokeWidth={2.2} />
-          </span>
-          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
-            {mealsCount}
-          </p>
-          <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Meals shared</p>
-        </motion.div>
-        <motion.div
-          variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
-        >
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-lav/25 text-ink">
-            <MoonStar className="size-[18px]" strokeWidth={2.2} />
-          </span>
-          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
-            {napLabel}
-          </p>
-          <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Cosy nap time</p>
-        </motion.div>
-        <motion.div
-          variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
-        >
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
-            <Sparkles className="size-[18px]" strokeWidth={2.2} />
-          </span>
-          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
-            {learningCount}
-          </p>
-          <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Learning moments</p>
-        </motion.div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5">
-        {/* Timeline */}
-        <motion.div variants={fadeUp}>
-          <Panel className="h-full p-5">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
-                  {child.fullName.split(' ')[0]}&apos;s day
-                </h2>
-                <p className="mt-0.5 text-sm text-ink-2">
-                  A little story of today, from breakfast to home time.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/journal')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-extrabold text-brand-ink transition hover:bg-brand-soft"
-              >
-                Past days
-                <ChevronRight className="size-3.5" />
-              </button>
-            </div>
-            {todayLogs.length === 0 ? (
-              <EmptyState
-                icon={NotebookPen}
-                title="A quiet day so far"
-                description="Ms. Hannah will share moments as the day unfolds."
-              />
-            ) : (
-              <DayTimeline logs={todayLogs} teacherName={teacherName} />
-            )}
-          </Panel>
-        </motion.div>
-
-        {/* Side panels */}
-        <div className="space-y-5">
-          {teacherNote && (
-            <motion.div variants={fadeUp}>
-              <Panel className="relative overflow-hidden p-5">
-                <HeartDoodle className="pointer-events-none absolute -right-3 -top-3 size-20 rotate-12 text-accent/10" />
-                <div className="flex items-center gap-3">
-                  <Avatar name={teacher.name} tone={teacher.avatarTone} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-ink">{teacher.name}</p>
-                    <p className="text-xs font-semibold text-ink-3">
-                      {cls.name} teacher · {timeAgo(teacherNote.publishedAt!)}
-                    </p>
-                  </div>
-                  <Badge tone={teacherNote.kind === 'student' ? 'berry' : 'sun'}>
-                    {teacherNote.kind === 'student' ? 'For Mia' : 'Class note'}
-                  </Badge>
-                </div>
-                <p className="mt-3.5 font-display text-lg font-semibold leading-snug tracking-[-0.01em] text-ink">
-                  {teacherNote.title}
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-                  {teacherNote.description}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/notices')}
-                  className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-xs font-extrabold text-brand-ink transition hover:gap-2.5"
-                >
-                  <Heart className="size-3.5 fill-accent text-accent" />
-                  All notices from school
-                  <ArrowRight className="size-3.5" />
-                </button>
-              </Panel>
-            </motion.div>
-          )}
-
-          {nextPlan && (
-            <motion.div variants={fadeUp}>
-              <Panel className="p-5">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
-                    Coming up in class
-                  </h2>
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-ink">
-                    <BookOpenCheck className="size-4" />
-                  </span>
-                </div>
-                <p className="font-display text-[1.1rem] font-semibold leading-snug text-ink">
-                  {nextPlan.subject}
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-ink-3">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3.5" />
-                    {relativeDayLabel(parseDateKey(nextPlan.date))} ·{' '}
-                    {formatLessonTime(nextPlan.time)}
-                  </span>
-                </p>
-                {nextPlan.activityOfLesson && (
-                  <p className="mt-2.5 rounded-2xl bg-surface-2/70 p-3.5 text-xs leading-relaxed text-ink-2">
-                    {nextPlan.activityOfLesson}
-                  </p>
-                )}
-                {nextPlan.materials && (
-                  <p className="mt-2.5 text-xs font-semibold text-ink-3">
-                    <span className="font-extrabold text-ink-2">Wear / bring:</span>{' '}
-                    {nextPlan.materials}
-                  </p>
-                )}
-              </Panel>
-            </motion.div>
-          )}
-        </div>
-      </div>
-
-      {/* Photo moments */}
+      {/* Compact day summary strip */}
       <motion.div variants={fadeUp}>
-        <Panel className="p-5">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
-                Photo moments
-              </h2>
-              <p className="mt-0.5 text-sm text-ink-2">A peek into the classroom this week</p>
-            </div>
-            <Badge tone="sun">Just for families</Badge>
+        <Panel className="grid grid-cols-3 divide-x divide-line p-3">
+          <div className="flex flex-col items-center px-1 text-center">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-sun/25 text-ink">
+              <UtensilsCrossed className="size-4" strokeWidth={2.2} />
+            </span>
+            <p className="mt-1.5 font-display text-[1.35rem] font-semibold leading-none text-ink">
+              {mealsCount}
+            </p>
+            <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wide text-ink-3">
+              Meals
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-4">
-            {PHOTO_MOMENTS.map((moment) => (
-              <motion.div
-                key={moment.title}
-                whileHover={{ y: -4, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-                className={cn(
-                  'rounded-[22px] border border-line bg-surface p-3 shadow-card',
-                  moment.rotate,
-                )}
-              >
-                <div
-                  className={cn(
-                    'relative flex h-32 items-center justify-center overflow-hidden rounded-2xl',
-                    moment.tile,
-                  )}
-                >
-                  <div className="paper-dots pointer-events-none absolute inset-0 opacity-40" />
-                  <span className="relative text-5xl drop-shadow-sm" aria-hidden="true">
-                    {moment.emoji}
-                  </span>
-                  <SparkleDoodle className="absolute right-5 top-4 size-4 text-surface/80" />
-                </div>
-                <p className="mt-3 px-1 text-sm font-extrabold text-ink">{moment.title}</p>
-                <p className="mt-0.5 px-1 pb-1 text-xs font-semibold text-ink-3">
-                  {moment.caption}
-                </p>
-              </motion.div>
-            ))}
+          <div className="flex flex-col items-center px-1 text-center">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-lav/25 text-ink">
+              <MoonStar className="size-4" strokeWidth={2.2} />
+            </span>
+            <p className="mt-1.5 font-display text-[1.35rem] font-semibold leading-none text-ink">
+              {napLabel}
+            </p>
+            <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wide text-ink-3">
+              Cosy nap
+            </p>
+          </div>
+          <div className="flex flex-col items-center px-1 text-center">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
+              <Sparkles className="size-4" strokeWidth={2.2} />
+            </span>
+            <p className="mt-1.5 font-display text-[1.35rem] font-semibold leading-none text-ink">
+              {learningCount}
+            </p>
+            <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wide text-ink-3">
+              Learning
+            </p>
           </div>
         </Panel>
       </motion.div>
+
+      {/* Today's story */}
+      <motion.div variants={fadeUp}>
+        <Panel className="p-4">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[1.15rem] font-semibold tracking-[-0.01em] text-ink">
+                Mia&apos;s day
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-2">Breakfast to home time, moment by moment.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/journal')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-1 text-xs font-extrabold text-brand-ink transition hover:bg-brand-soft"
+            >
+              Past days
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
+          {todayLogs.length === 0 ? (
+            <EmptyState
+              icon={NotebookPen}
+              title="A quiet day so far"
+              description="Ms. Hannah will share moments as the day unfolds."
+            />
+          ) : (
+            <DayTimeline logs={todayLogs} teacherName={teacherName} />
+          )}
+        </Panel>
+      </motion.div>
+
+      {/* From the teacher — compact */}
+      {teacherNote && (
+        <motion.div variants={fadeUp}>
+          <Panel className="relative overflow-hidden p-4">
+            <HeartDoodle className="pointer-events-none absolute -right-2 -top-2 size-16 rotate-12 text-accent/10" />
+            <div className="flex items-center gap-2.5">
+              <Avatar name={teacher.name} tone={teacher.avatarTone} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-extrabold text-ink">{teacher.name}</p>
+                <p className="truncate text-[11px] font-semibold text-ink-3">
+                  {timeAgo(teacherNote.publishedAt!)}
+                </p>
+              </div>
+              <Badge tone={teacherNote.kind === 'student' ? 'berry' : 'sun'}>
+                {teacherNote.kind === 'student' ? 'For Mia' : 'Class note'}
+              </Badge>
+            </div>
+            <p className="mt-2.5 font-display text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
+              {teacherNote.title}
+            </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
+              {teacherNote.description}
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/notices')}
+              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-extrabold text-brand-ink transition hover:gap-2.5"
+            >
+              <Heart className="size-3.5 fill-accent text-accent" />
+              All notices from school
+              <ArrowRight className="size-3.5" />
+            </button>
+          </Panel>
+        </motion.div>
+      )}
+
+      {/* Coming up — slim row */}
+      {nextPlan && (
+        <motion.div variants={fadeUp}>
+          <Panel className="flex items-center gap-3 p-3.5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-ink">
+              <BookOpenCheck className="size-[18px]" strokeWidth={2.2} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-3">
+                Coming up · {relativeDayLabel(parseDateKey(nextPlan.date))} ·{' '}
+                {formatLessonTime(nextPlan.time)}
+              </p>
+              <p className="mt-0.5 truncate text-[13.5px] font-extrabold text-ink">
+                {nextPlan.subject}
+              </p>
+            </div>
+          </Panel>
+        </motion.div>
+      )}
+
+      {/* Photo moments — compact horizontal gallery with lightbox */}
+      {gallery.length > 0 && (
+        <motion.div variants={fadeUp}>
+          <Panel className="p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="font-display text-[1.15rem] font-semibold tracking-[-0.01em] text-ink">
+                Photo moments
+              </h2>
+              <span className="text-[11px] font-bold text-ink-3">
+                {gallery.length} {gallery.length === 1 ? 'photo' : 'photos'} · tap to view
+              </span>
+            </div>
+            <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 no-scrollbar">
+              {gallery.map((photo, idx) => (
+                <motion.button
+                  key={`${photo.src.slice(-24)}-${idx}`}
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setLightboxIndex(idx)}
+                  className="w-[190px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface-2/40 p-2 text-left shadow-card"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.caption ?? 'Photo moment'}
+                    className="h-28 w-full rounded-xl object-cover"
+                  />
+                  <p className="mt-2 truncate px-1 text-xs font-extrabold text-ink">
+                    {photo.caption}
+                  </p>
+                  <p className="mt-0.5 truncate px-1 pb-1 text-[10.5px] font-semibold text-ink-3">
+                    {photo.meta}
+                  </p>
+                </motion.button>
+              ))}
+            </div>
+          </Panel>
+        </motion.div>
+      )}
+
+      <PhotoLightbox
+        photos={gallery}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(-1)}
+        onIndexChange={setLightboxIndex}
+      />
     </motion.div>
   )
 }

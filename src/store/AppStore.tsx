@@ -1,4 +1,4 @@
-import { format, setHours, setMinutes, startOfDay } from 'date-fns'
+import { addDays, format, setHours, setMinutes, startOfDay } from 'date-fns'
 import {
   createContext,
   useCallback,
@@ -20,6 +20,7 @@ import {
   TODAY_KEY,
 } from '../data/seed'
 import type {
+  AbsenceNote,
   AdminUser,
   Announcement,
   AttendanceRecord,
@@ -76,6 +77,13 @@ interface AppStoreValue {
   lessonPlans: LessonPlan[]
   announcements: Announcement[]
   users: AdminUser[]
+  absenceNotes: AbsenceNote[]
+  submitAbsenceNote: (input: { date: string; reason: string; note?: string }) => void
+  cancelAbsenceNote: (id: string) => void
+  updateStudent: (
+    id: string,
+    patch: Partial<Pick<Student, 'address' | 'approvedPlates'>>,
+  ) => void
   addLog: (input: NewLogInput) => void
   addStudent: (input: NewStudentInput) => Student
   setAttendanceStatus: (
@@ -107,6 +115,37 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [lessonPlans, setLessonPlans] = useState<LessonPlan[]>(seedLessonPlans)
   const [announcements, setAnnouncements] = useState<Announcement[]>(seedAnnouncements)
   const [users, setUsers] = useState<AdminUser[]>(seedUsers)
+  const [absenceNotes, setAbsenceNotes] = useState<AbsenceNote[]>(() => [
+    {
+      id: 'note-seed-1',
+      date: toDateKey(addDays(new Date(), 4)),
+      reason: 'Family time',
+      note: 'Grandparents are visiting — we will be away for a long weekend.',
+      submittedAt: new Date(Date.now() - 20 * 3600000).toISOString(),
+    },
+  ])
+
+  const submitAbsenceNote = useCallback((input: { date: string; reason: string; note?: string }) => {
+    const entry: AbsenceNote = {
+      id: `note-${Date.now()}`,
+      date: input.date,
+      reason: input.reason,
+      note: input.note?.trim() || undefined,
+      submittedAt: new Date().toISOString(),
+    }
+    setAbsenceNotes((list) => [...list.filter((n) => n.date !== input.date), entry].sort((a, b) => a.date.localeCompare(b.date)))
+  }, [])
+
+  const cancelAbsenceNote = useCallback((id: string) => {
+    setAbsenceNotes((list) => list.filter((n) => n.id !== id))
+  }, [])
+
+  const updateStudent = useCallback(
+    (id: string, patch: Partial<Pick<Student, 'address' | 'approvedPlates'>>) => {
+      setStudents((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)))
+    },
+    [],
+  )
 
   const addLog = useCallback((input: NewLogInput) => {
     const log: DailyLog = {
@@ -266,6 +305,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       lessonPlans,
       announcements,
       users,
+      absenceNotes,
+      submitAbsenceNote,
+      cancelAbsenceNote,
+      updateStudent,
       addLog,
       addStudent,
       setAttendanceStatus,
@@ -286,6 +329,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       lessonPlans,
       announcements,
       users,
+      absenceNotes,
+      submitAbsenceNote,
+      cancelAbsenceNote,
+      updateStudent,
       addLog,
       addStudent,
       setAttendanceStatus,

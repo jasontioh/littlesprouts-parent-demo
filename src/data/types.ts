@@ -72,6 +72,7 @@ export interface DailyLog {
   symptoms?: string
   medicine?: string
   category?: 'learning' | 'activity' | 'other'
+  media?: string[]
 }
 
 export interface AttendanceRecord {
@@ -120,4 +121,12 @@ export interface AdminUser {
   status: 'active' | 'invited'
   lastActive: string | null
   avatarTone: AvatarTone
+}
+
+export interface AbsenceNote {
+  id: string
+  date: string
+  reason: string
+  note?: string
+  submittedAt: string
 }

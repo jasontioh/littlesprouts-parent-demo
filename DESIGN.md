@@ -41,3 +41,16 @@ warmer gradients, a story-like timeline.
 Page fade/rise via `AnimatePresence`, timeline items staggering in chronological order,
 count-up/ring animations, spring drawer-free tab bar (`parent-bottom-active`) and sidebar
 (`parent-sidebar-active`) pills, hover-lift polaroids, toast pops. Reduced-motion respected.
+
+## Simplification pass (v2)
+
+- Today: compact hero + inline child card, 3-column stat strip, timeline with inline photo
+  thumbnails (tap → lightbox), slim next-lesson row, horizontal photo gallery from log media.
+- Attendance: smaller ring hero, inline stat dots, primary "Notify school of an absence"
+  action opening a bottom sheet; absence notes list + "Reported away" calendar cells;
+  decorative tip card removed.
+- Notices: compact toolbar, calmer unread treatment (gradient + New badge only when unread),
+  removed decorative watermark and duplicate footer meta.
+- Profile: details consolidated into one list card with an Edit bottom sheet (address and
+  pick-up plates), appearance + notifications merged into one preferences card.
+- Shared: `PhotoLightbox` portaled into `#app-layer`; overlays stay inside the phone frame.

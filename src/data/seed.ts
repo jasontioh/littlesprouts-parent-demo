@@ -12,6 +12,7 @@ import type {
   Teacher,
 } from './types'
 import { toneForIndex } from '../lib/tones'
+import { PHOTO_GARDEN, PHOTO_PAINTING } from '../lib/photos'
 import { seeded, toDateKey } from '../lib/utils'
 
 /** Fixed "now" for this demo session. */
@@ -454,6 +455,7 @@ function buildLogs(): DailyLog[] {
         category: 'learning',
         studentIds: pick(8, baseSeed + 2),
         note: LEARNING_NOTES[(dayIdx + classIdx) % LEARNING_NOTES.length],
+        media: dayIdx === 0 && classIdx === 0 ? [PHOTO_PAINTING] : undefined,
       })
 
       logs.push({
@@ -464,6 +466,7 @@ function buildLogs(): DailyLog[] {
         category: 'activity',
         studentIds: pick(6, baseSeed + 3),
         note: OUTDOOR_NOTES[(dayIdx + classIdx) % OUTDOOR_NOTES.length],
+        media: dayIdx === 0 && classIdx === 0 ? [PHOTO_GARDEN] : undefined,
       })
 
       logs.push({

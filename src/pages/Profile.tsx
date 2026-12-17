@@ -90,10 +90,10 @@ export function ProfilePage() {
       {/* Child hero */}
       <motion.section
         variants={fadeUp}
-        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(120deg,var(--color-sun-soft),var(--color-surface)_55%,var(--color-accent-soft))] p-5 shadow-card sm:p-7"
+        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(120deg,var(--color-sun-soft),var(--color-surface)_55%,var(--color-accent-soft))] p-5 shadow-card"
       >
         <div className="paper-dots pointer-events-none absolute inset-0 opacity-40" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative flex flex-col gap-4">
           <Avatar
             name={child.fullName}
             tone={child.avatarTone}
@@ -163,7 +163,7 @@ export function ProfilePage() {
                     {g!.appAccess === 'connected' ? 'App connected' : 'Invite pending'}
                   </Badge>
                 </div>
-                <div className="mt-3 flex flex-col gap-1.5 text-xs font-semibold text-ink-2 sm:flex-row sm:flex-wrap sm:gap-x-5">
+                <div className="mt-3 flex flex-col gap-1.5 text-xs font-semibold text-ink-2">
                   <span className="inline-flex items-center gap-1.5 break-all">
                     <Mail className="size-3.5 shrink-0 text-ink-3" /> {g!.email}
                   </span>
@@ -188,7 +188,7 @@ export function ProfilePage() {
               Mia&apos;s details
             </h2>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3">
             <div className="rounded-2xl border border-line bg-surface-2/50 p-4">
               <p className="flex items-center gap-1.5 text-xs font-bold text-ink-3">
                 <MapPin className="size-3.5 text-accent" /> Home address
@@ -334,7 +334,7 @@ export function ProfilePage() {
 
       {/* Demo controls */}
       <motion.div variants={fadeUp}>
-        <Panel className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <Panel className="flex flex-col gap-3 p-5">
           <div>
             <h2 className="font-display text-lg font-semibold text-ink">Demo controls</h2>
             <p className="mt-0.5 text-sm text-ink-2">

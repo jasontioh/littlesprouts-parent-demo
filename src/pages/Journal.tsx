@@ -83,7 +83,7 @@ export function JournalPage() {
   const dayNap = dayLogs.find((l) => l.activity === 'nap')
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4 sm:space-y-5">
+    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
       {/* Date strip + filters */}
       <motion.div variants={fadeUp}>
         <Panel className="p-4">
@@ -214,7 +214,7 @@ export function JournalPage() {
         </motion.div>
       ) : (
         <motion.div variants={fadeUp}>
-          <Panel className="p-5 sm:p-6">
+          <Panel className="p-5">
             <DayTimeline logs={visibleLogs} teacherName={teacherName} />
           </Panel>
         </motion.div>

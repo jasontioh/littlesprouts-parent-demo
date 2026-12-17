@@ -20,7 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/journal', label: 'Journal', icon: BookHeart },
   { to: '/attendance', label: 'Attendance', icon: CalendarCheck2 },
   { to: '/notices', label: 'Notices', icon: Megaphone },
-  { to: '/profile', label: 'Family Profile', shortLabel: 'Profile', icon: HeartHandshake },
+  { to: '/profile', label: 'Profile', icon: HeartHandshake },
 ]
 
 /** Tab order for the mobile bottom bar (4 primary destinations). */

@@ -81,11 +81,11 @@ export function AttendancePage() {
       {/* Summary hero */}
       <motion.section
         variants={fadeUp}
-        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(125deg,var(--color-brand-soft),var(--color-surface)_56%,var(--color-sun-soft))] p-5 shadow-card sm:p-7"
+        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(125deg,var(--color-brand-soft),var(--color-surface)_56%,var(--color-sun-soft))] p-5 shadow-card"
       >
         <div className="paper-dots pointer-events-none absolute inset-0 opacity-40" />
-        <SunDoodle className="pointer-events-none absolute right-6 top-5 hidden size-14 text-sun/60 sm:block" />
-        <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
+        <SunDoodle className="pointer-events-none absolute right-5 top-5 size-10 text-sun/60 animate-spin-slow" />
+        <div className="relative flex flex-col items-center gap-5">
           <div className="relative size-[132px] shrink-0">
             <svg viewBox="0 0 120 120" className="size-full -rotate-90">
               <circle cx="60" cy="60" r="50" fill="none" stroke="var(--color-surface-3)" strokeWidth="12" />
@@ -112,18 +112,18 @@ export function AttendancePage() {
               </span>
             </div>
           </div>
-          <div className="min-w-0 text-center sm:text-left">
+          <div className="min-w-0 text-center">
             <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-3">
               {child.fullName}&apos;s attendance
             </p>
-            <h1 className="mt-1 font-display text-[1.7rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[2rem]">
+            <h1 className="mt-1 font-display text-[1.65rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
               {presentDays} of {totalDays} school days
             </h1>
             <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-2">
               What a reliable little sprout! Here&apos;s a look at Mia&apos;s days with us over the
               last few weeks.
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-extrabold text-ink shadow-sm">
                 <span className="size-2 rounded-full bg-brand" />
                 {presentDays} present
@@ -141,10 +141,10 @@ export function AttendancePage() {
         </div>
       </motion.section>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5">
         {/* Calendar */}
-        <motion.div variants={fadeUp} className="lg:col-span-7">
-          <Panel className="p-5 sm:p-6">
+        <motion.div variants={fadeUp}>
+          <Panel className="p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
@@ -175,7 +175,7 @@ export function AttendancePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-7 gap-1.5">
               {WEEKDAYS.map((d) => (
                 <div
                   key={d}
@@ -232,7 +232,7 @@ export function AttendancePage() {
         </motion.div>
 
         {/* Side */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-5">
           <motion.div variants={fadeUp}>
             <Panel className="p-5">
               <div className="mb-3 flex items-center justify-between gap-2">

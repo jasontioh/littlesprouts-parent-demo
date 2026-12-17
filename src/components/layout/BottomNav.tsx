@@ -8,7 +8,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-md rounded-[26px] border border-line bg-surface/95 px-1.5 py-1.5 shadow-pop backdrop-blur-xl lg:hidden"
+      className="absolute inset-x-3 bottom-3 z-40 rounded-[26px] border border-line bg-surface/95 px-1.5 py-1.5 shadow-pop backdrop-blur-xl"
     >
       <div className="flex items-center">
         {BOTTOM_NAV.map((item) => (

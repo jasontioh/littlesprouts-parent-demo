@@ -39,7 +39,7 @@ export function NoticesPage() {
   const unread = relevant.filter((a) => !readIds.has(a.id))
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4 sm:space-y-5">
+    <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
       <motion.div variants={fadeUp}>
         <Panel className="p-4">
           <div className="flex flex-col gap-3.5">
@@ -88,7 +88,7 @@ export function NoticesPage() {
           />
         </motion.div>
       ) : (
-        <motion.div variants={fadeUp} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <motion.div variants={fadeUp} className="grid grid-cols-1 gap-4">
           {visible.map((ann) => {
             const isRead = readIds.has(ann.id)
             return (
@@ -99,7 +99,7 @@ export function NoticesPage() {
                 transition={{ type: 'spring', stiffness: 300, damping: 24 }}
                 onClick={() => markRead(ann.id)}
                 className={cn(
-                  'relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border p-5 shadow-card transition-colors sm:p-6',
+                  'relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border p-5 shadow-card transition-colors',
                   isRead
                     ? 'border-line bg-surface'
                     : 'border-brand/35 bg-[linear-gradient(140deg,var(--color-brand-soft)_0%,var(--color-surface)_55%,var(--color-sun-soft)_100%)]',

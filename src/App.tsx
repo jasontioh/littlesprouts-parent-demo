@@ -16,7 +16,7 @@ export default function App() {
       <ToastProvider>
         <AppStoreProvider>
           <ReadProvider>
-            <BrowserRouter>
+            <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
               <Routes>
                 <Route element={<AppShell />}>
                   <Route index element={<TodayPage />} />

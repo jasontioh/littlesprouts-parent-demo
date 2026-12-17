@@ -16,7 +16,6 @@ import { useNavigate } from 'react-router-dom'
 import { DayTimeline } from '../components/DayTimeline'
 import { ClassChip } from '../components/ui/ClassChip'
 import {
-  CloudDoodle,
   HeartDoodle,
   SparkleDoodle,
   SunDoodle,
@@ -125,29 +124,28 @@ export function TodayPage() {
       {/* Greeting hero */}
       <motion.section
         variants={fadeUp}
-        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(115deg,var(--color-sun-soft)_0%,var(--color-surface)_48%,var(--color-accent-soft)_100%)] p-5 shadow-card sm:p-8"
+        className="relative overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(115deg,var(--color-sun-soft)_0%,var(--color-surface)_48%,var(--color-accent-soft)_100%)] p-5 shadow-card"
       >
         <div className="paper-dots pointer-events-none absolute inset-0 opacity-40" />
-        <SunDoodle className="pointer-events-none absolute right-[38%] top-5 hidden size-14 text-sun/80 animate-spin-slow lg:block" />
-        <CloudDoodle className="pointer-events-none absolute left-[54%] top-7 hidden w-16 text-surface/90 animate-float lg:block" />
-        <SparkleDoodle className="pointer-events-none absolute bottom-5 left-[46%] hidden size-4 rotate-12 text-accent/70 animate-breathe lg:block" />
+        <SunDoodle className="pointer-events-none absolute right-5 top-5 size-10 text-sun/80 animate-spin-slow" />
+        <SparkleDoodle className="pointer-events-none absolute bottom-4 right-6 size-3.5 rotate-12 text-accent/70 animate-breathe" />
 
-        <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div className="relative flex flex-col gap-5">
           <div className="max-w-lg">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1.5 text-xs font-bold text-ink-2 shadow-sm backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1.5 text-[11.5px] font-bold text-ink-2 shadow-sm backdrop-blur">
               <CalendarDays className="size-3.5 text-brand" />
               {formatLongDate(now)}
             </span>
-            <h1 className="mt-3 font-display text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.025em] text-ink sm:text-[2.5rem]">
+            <h1 className="mt-3 max-w-[16rem] font-display text-[1.8rem] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
               {greetingFor(now)}, {parentFirst}! <span aria-hidden="true">💛</span>
             </h1>
-            <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-2 sm:text-[15px]">
+            <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-2">
               Here&apos;s how {child.fullName.split(' ')[0]}&apos;s day is blooming at Little
               Sprouts — {todayLogs.length} little moments shared so far.
             </p>
           </div>
 
-          <div className="flex w-full items-center gap-4 rounded-3xl border border-line bg-surface/90 p-4 shadow-soft backdrop-blur md:w-auto md:min-w-[270px]">
+          <div className="flex w-full items-center gap-4 rounded-3xl border border-line bg-surface/90 p-4 shadow-soft backdrop-blur">
             <Avatar
               name={child.fullName}
               tone={child.avatarTone}
@@ -165,7 +163,7 @@ export function TodayPage() {
                 </Badge>
               </div>
               <p className="mt-1.5 text-xs font-semibold text-ink-3">
-                {teacher.name} · {cls.room}
+                {teacher.name} · {cls.room.split(' · ')[0]}
               </p>
             </div>
           </div>
@@ -173,49 +171,49 @@ export function TodayPage() {
       </motion.section>
 
       {/* Day summary tiles */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-3 gap-3">
         <motion.div
           variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5"
+          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
         >
           <span className="flex size-10 items-center justify-center rounded-2xl bg-sun/25 text-ink">
             <UtensilsCrossed className="size-[18px]" strokeWidth={2.2} />
           </span>
-          <p className="mt-2.5 font-display text-[1.7rem] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-[2rem]">
+          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
             {mealsCount}
           </p>
           <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Meals shared</p>
         </motion.div>
         <motion.div
           variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5"
+          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
         >
           <span className="flex size-10 items-center justify-center rounded-2xl bg-lav/25 text-ink">
             <MoonStar className="size-[18px]" strokeWidth={2.2} />
           </span>
-          <p className="mt-2.5 font-display text-[1.7rem] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-[2rem]">
+          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
             {napLabel}
           </p>
           <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Cosy nap time</p>
         </motion.div>
         <motion.div
           variants={fadeUp}
-          className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5"
+          className="rounded-3xl border border-line bg-surface p-4 shadow-card"
         >
           <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink">
             <Sparkles className="size-[18px]" strokeWidth={2.2} />
           </span>
-          <p className="mt-2.5 font-display text-[1.7rem] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-[2rem]">
+          <p className="mt-2.5 font-display text-[1.6rem] font-semibold leading-none tracking-[-0.02em] text-ink">
             {learningCount}
           </p>
           <p className="mt-1.5 text-[11.5px] font-bold text-ink-3">Learning moments</p>
         </motion.div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5">
         {/* Timeline */}
-        <motion.div variants={fadeUp} className="lg:col-span-7">
-          <Panel className="h-full p-5 sm:p-6">
+        <motion.div variants={fadeUp}>
+          <Panel className="h-full p-5">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
@@ -247,7 +245,7 @@ export function TodayPage() {
         </motion.div>
 
         {/* Side panels */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-5">
           {teacherNote && (
             <motion.div variants={fadeUp}>
               <Panel className="relative overflow-hidden p-5">
@@ -323,7 +321,7 @@ export function TodayPage() {
 
       {/* Photo moments */}
       <motion.div variants={fadeUp}>
-        <Panel className="p-5 sm:p-6">
+        <Panel className="p-5">
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
@@ -333,7 +331,7 @@ export function TodayPage() {
             </div>
             <Badge tone="sun">Just for families</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4">
             {PHOTO_MOMENTS.map((moment) => (
               <motion.div
                 key={moment.title}

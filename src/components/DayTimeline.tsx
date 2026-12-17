@@ -40,10 +40,10 @@ export function DayTimeline({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(idx * 0.06, 0.42), duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="flex gap-3 sm:gap-4"
+            className="flex gap-3"
           >
-            <div className="w-12 shrink-0 pt-1 text-right sm:w-14">
-              <span className="text-xs font-extrabold leading-tight text-ink">
+            <div className="w-14 shrink-0 pt-0.5 text-right">
+              <span className="whitespace-nowrap text-[11.5px] font-extrabold leading-tight text-ink">
                 {formatTime(new Date(log.loggedAt))}
               </span>
             </div>

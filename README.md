@@ -4,6 +4,12 @@ A warm, calming window into a child's kindergarten day — the parent companion 
 "Little Sprouts Kindergarten" demo suite. Follows **Mia Chen** (Sunflower Class) through her
 day, journal, attendance and notices from her mum **Lina Chen**'s point of view.
 
+**Live demo:** https://jasontioh.github.io/littlesprouts-parent-demo/
+
+Presented as a **mobile app experience**: on desktop it sits inside a phone frame with a
+branded showcase panel; on phones it runs full-screen with a bottom tab bar, single-column
+story timeline and in-phone toasts.
+
 ![Today preview](docs/screenshots/today.png)
 
 ## What's inside
@@ -20,8 +26,8 @@ day, journal, attendance and notices from her mum **Lina Chen**'s point of view.
   "Mark all read", filter tabs, unread indicator on the top-bar bell.
 - **Family Profile** — child hero card, guardians, home address, approved pick-up plates,
   teacher & school cards, light/dark appearance picker, notification toggles, demo reset.
-- **Language:** full light/dark parity, mobile bottom tab bar + desktop sidebar, motion
-  throughout, reduced-motion support.
+- **Language:** full light/dark parity, phone-frame showcase on desktop + full-screen on
+  phones, animated bottom tab bar and app-bar header, motion throughout, reduced-motion support.
 
 ## Tech Stack
 
@@ -30,6 +36,8 @@ Fraunces & Manrope variable fonts. No backend — all demo data is generated in 
 resets on reload.
 
 ## Getting Started
+
+Live site: https://jasontioh.github.io/littlesprouts-parent-demo/ (auto-deploys from `main` via GitHub Actions).
 
 Requires Node 22+ (`nodejs 22.23.5` pinned in `.tool-versions`).
 

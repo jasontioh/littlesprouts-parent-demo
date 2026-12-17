@@ -32,6 +32,9 @@ warmer gradients, a story-like timeline.
   marks read and clears the top-bar bell dot (`ReadContext`).
 - **Attendance calendar:** Monday-first month grid, soft green/coral day cells, today ring,
   legend, month navigation, "Days missed" list.
+- **Phone shell:** on desktop/tablet the app sits in a phone frame (dynamic island, status
+  bar, forest bezel) beside a branded showcase panel; on phones it runs full-screen. All pages
+  are single-column phone-native layouts with an app-bar header and bottom tab bar.
 
 ## Motion signature
 
